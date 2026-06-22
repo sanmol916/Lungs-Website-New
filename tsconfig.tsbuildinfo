@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/components/Assessment.tsx","./src/components/Hero.tsx","./src/components/InfoSections.tsx","./src/components/LungScene.tsx","./src/components/Lungs.tsx","./src/components/Navbar.tsx","./src/components/Results.tsx","./src/lib/health.ts","./src/lib/questions.ts"],"version":"5.9.3"}

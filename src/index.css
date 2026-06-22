@@ -77,3 +77,116 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* ============================================================
+   Lung rendering engine
+   Animate registered custom properties instead of re-rendering
+   the SVG every frame. The browser interpolates these smoothly
+   on the compositor, so the expensive feTurbulence filters are
+   rasterized only ONCE (not 60x/second).
+   ============================================================ */
+@property --lg-tissue-light {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffa7b6;
+}
+@property --lg-tissue-mid {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f07e90;
+}
+@property --lg-tissue-dark {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #df5168;
+}
+@property --lg-bronchi {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffc1ce;
+}
+@property --lg-vein {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c83a55;
+}
+@property --lg-glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #34d399;
+}
+@property --lg-damage {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --lg-smoke {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --lg-sat {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --lg-bright {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --lg-vitality {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+.lung-stage {
+  filter: saturate(var(--lg-sat)) brightness(var(--lg-bright));
+  transition:
+    --lg-tissue-light 0.85s ease,
+    --lg-tissue-mid 0.85s ease,
+    --lg-tissue-dark 0.85s ease,
+    --lg-bronchi 0.85s ease,
+    --lg-vein 0.85s ease,
+    --lg-glow 0.85s ease,
+    --lg-damage 0.85s ease,
+    --lg-smoke 0.85s ease,
+    --lg-sat 0.85s ease,
+    --lg-bright 0.85s ease,
+    --lg-vitality 0.85s ease;
+}
+
+/* slow drifting smoke for life */
+@keyframes smokeDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-6px, -10px, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+.animate-smokeDrift {
+  animation: smokeDrift 9s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* 3D tilt wrapper */
+.tilt-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lung-stage {
+    transition: none;
+  }
+  .tilt-3d {
+    transform: none !important;
+  }
+}

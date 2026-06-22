@@ -119,8 +119,10 @@ function lerpColor(a: string, b: string, t: number): string {
  */
 export interface LungVisual {
   tissueLight: string // highlight tone of tissue
+  tissueMid: string // mid tone (between light and dark)
   tissueDark: string // shadow tone of tissue
   bronchi: string // airway / trachea color
+  vein: string // surface vascular network color
   glow: string // ambient glow + platform color
   damage: number // 0..1 dark necrotic spotting
   smoke: number // 0..1 hazy smoke overlay
@@ -219,10 +221,16 @@ export function getLungVisual(score: number): LungVisual {
   const span = hi.at - lo.at || 1
   const t = (s - lo.at) / span
 
+  const tissueLight = lerpColor(lo.tissueLight, hi.tissueLight, t)
+  const tissueDark = lerpColor(lo.tissueDark, hi.tissueDark, t)
+  const bronchi = lerpColor(lo.bronchi, hi.bronchi, t)
+
   return {
-    tissueLight: lerpColor(lo.tissueLight, hi.tissueLight, t),
-    tissueDark: lerpColor(lo.tissueDark, hi.tissueDark, t),
-    bronchi: lerpColor(lo.bronchi, hi.bronchi, t),
+    tissueLight,
+    tissueMid: lerpColor(tissueLight, tissueDark, 0.45),
+    tissueDark,
+    bronchi,
+    vein: lerpColor(tissueDark, '#3d0f1c', 0.4),
     glow: lerpColor(lo.glow, hi.glow, t),
     damage: lerp(lo.damage, hi.damage, t),
     smoke: lerp(lo.smoke, hi.smoke, t),

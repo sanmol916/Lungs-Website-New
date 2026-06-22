@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { getLungVisual } from '../lib/health'
 import Lungs from './Lungs'
 
@@ -7,16 +8,52 @@ interface LungSceneProps {
   compact?: boolean
 }
 
+const prefersReduced =
+  typeof window !== 'undefined' &&
+  window.matchMedia &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 /**
  * The holographic stage: lungs floating above a glowing platform with
- * scan rings, an orbiting particle field and a subtle data grid.
+ * scan rings, an orbiting particle field, a data grid and a pointer-driven
+ * 3D parallax tilt.
  */
 export default function LungScene({ score, uid = 'scene', compact = false }: LungSceneProps) {
   const v = getLungVisual(score)
   const glow = v.glow
 
+  const rootRef = useRef<HTMLDivElement>(null)
+  const tiltRef = useRef<HTMLDivElement>(null)
+  const frame = useRef<number>()
+
+  function handleMove(e: React.PointerEvent) {
+    if (prefersReduced || !rootRef.current || !tiltRef.current) return
+    const rect = rootRef.current.getBoundingClientRect()
+    const nx = (e.clientX - rect.left) / rect.width - 0.5 // -0.5..0.5
+    const ny = (e.clientY - rect.top) / rect.height - 0.5
+    if (frame.current) cancelAnimationFrame(frame.current)
+    frame.current = requestAnimationFrame(() => {
+      if (tiltRef.current) {
+        tiltRef.current.style.transform = `rotateY(${nx * 16}deg) rotateX(${
+          -ny * 12
+        }deg) translateZ(28px)`
+      }
+    })
+  }
+
+  function handleLeave() {
+    if (!tiltRef.current) return
+    tiltRef.current.style.transform = 'rotateY(0deg) rotateX(0deg) translateZ(0px)'
+  }
+
   return (
-    <div className="relative mx-auto flex aspect-square w-full max-w-[520px] items-center justify-center">
+    <div
+      ref={rootRef}
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
+      className="relative mx-auto flex aspect-square w-full max-w-[520px] items-center justify-center"
+      style={{ perspective: '1100px' }}
+    >
       {/* radial backdrop */}
       <div
         className="absolute inset-0 grid-fade"
@@ -76,9 +113,11 @@ export default function LungScene({ score, uid = 'scene', compact = false }: Lun
         </div>
       )}
 
-      {/* the organ */}
-      <div className="animate-float relative z-10 w-[74%]">
-        <Lungs score={score} uid={uid} />
+      {/* the organ — 3D parallax tilt wrapping the float animation */}
+      <div ref={tiltRef} className="tilt-3d relative z-10 w-[74%]">
+        <div className="animate-float">
+          <Lungs score={score} uid={uid} />
+        </div>
       </div>
 
       {/* glowing base platform */}
