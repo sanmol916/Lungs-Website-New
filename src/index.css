@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: #05070d;
+  color: #e7ecf5;
+  font-family: 'Outfit', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Ambient page background */
+.app-bg {
+  background:
+    radial-gradient(1100px 700px at 28% 18%, rgba(34, 211, 238, 0.10), transparent 60%),
+    radial-gradient(900px 600px at 85% 80%, rgba(56, 189, 248, 0.08), transparent 55%),
+    radial-gradient(700px 500px at 50% 120%, rgba(14, 165, 233, 0.06), transparent 60%),
+    #05070d;
+}
+
+/* Glassy panels */
+.glass {
+  background: linear-gradient(180deg, rgba(18, 24, 41, 0.72), rgba(8, 11, 20, 0.72));
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+}
+
+.card-glow {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.03), 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #05070d;
+}
+::-webkit-scrollbar-thumb {
+  background: #1c2438;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2a3553;
+}
+
+.text-gradient {
+  background: linear-gradient(180deg, #ffffff 0%, #9fb2cf 130%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.grid-fade {
+  -webkit-mask-image: radial-gradient(circle at center, black 30%, transparent 75%);
+  mask-image: radial-gradient(circle at center, black 30%, transparent 75%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
